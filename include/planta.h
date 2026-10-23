@@ -9,7 +9,7 @@ typedef struct {
 } Planta;
 
 int planta_inicia(){
-
+     
 }
 
 #endif
