@@ -12,5 +12,8 @@
 #define F_EQUIL    5.5 /*Força de motor do drone em N*/
 #define F_MAX     10.22 /*Força máxima de motor do drone em N*/
 #define DELTA_MAX  4.72 /*Delta máximo de força do motor do drone em N*/
+#define BIAS       0.02 /*Bias do giroscópio em rad/s*/
+#define RUIDOMAX_GIROSCOPIO	    0.005 /*Ruído máximo do giroscópio em rad/s*/
+#define RUIDOMAX_ACELEROMETRO	0.05  /*Ruído máximo do acelerômetro em rad/s²*/
 
 #endif
