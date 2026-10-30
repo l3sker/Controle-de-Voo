@@ -15,5 +15,6 @@ typedef struct{
 
 void planta_inicia(Planta *planta, double ang_inicial); /*angulo inicial em graus*/
 Forca planta_empuxo(double delta); /*Forças dos motores em N*/
+void planta_passo(Planta *sistema, double t_perturbacao, double delta); /*Passo de tempo da simulação em segundos*/
 
 #endif
