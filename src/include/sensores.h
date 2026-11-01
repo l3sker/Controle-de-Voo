@@ -1,10 +1,11 @@
 #ifndef SENSORES_H
 #define SENSORES_H
+#include "planta.h"
 
 typedef struct{
-	double ang_inclinacao; 
-    double vel_angular;
-} Leitura;
+	double giro; 
+    double ang_acc;
+} Leitura; 
 
 typedef struct{
 	double ruido_menorGiro;
@@ -12,7 +13,7 @@ typedef struct{
 } Ruido;
 
 Ruido gerar_ruido(void);
-void sensor_ler(Leitura *sistema);
-void sensores_inicia(Leitura *sistema, double ang_inicial);
+void sensor_ler(Leitura *sistema, Planta *planta);
+void sensores_inicia(void);
 
 #endif

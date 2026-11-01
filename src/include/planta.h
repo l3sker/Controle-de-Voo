@@ -5,6 +5,7 @@
 typedef struct {
     double ang_inclinacao; /*Angulo de inclinação do drone em radianos*/
     double vel_angular; /*Velocidade angular do drone em radianos por segundo*/
+    double ang_inclinacaoGraus; /*Angulo de inclinação do drone em graus*/
 } Planta;
 
 /*Forças 1 e 2 dos respectivos motores do drone*/

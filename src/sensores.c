@@ -1,31 +1,31 @@
 #include "sensores.h"
+#include "planta.h"
 #include "config.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 Ruido gerar_ruido(void){
 	Ruido gerador;
 	
-    float min = -RUIDOMAX_GIROSCOPIO;
-    float max = RUIDOMAX_GIROSCOPIO;
+    double min = -RUIDOMAX_GIROSCOPIO;
+    double max = RUIDOMAX_GIROSCOPIO;
     
-    gerador.ruido_menorGiro = min + ((float)rand() / RAND_MAX) * (max - min);
+    gerador.ruido_menorGiro = min + ((double)rand() / RAND_MAX) * (max - min);
     
 	min = -RUIDOMAX_ACELEROMETRO;
     max = RUIDOMAX_ACELEROMETRO;
     
-    gerador.ruido_maiorAcc = min + ((float)rand() / RAND_MAX) * (max - min);
+    gerador.ruido_maiorAcc = min + ((double)rand() / RAND_MAX) * (max - min);
     return gerador;
 }
 
-void sensor_ler(Leitura *sistema){
+void sensor_ler(Leitura *sistema, Planta *planta){
 	Ruido desvio;
 	desvio = gerar_ruido();
-	sistema->ang_inclinacao += desvio.ruido_maiorAcc;
-	sistema->vel_angular += desvio.ruido_menorGiro + BIAS;
+	sistema->ang_acc = desvio.ruido_maiorAcc + planta->ang_inclinacaoGraus;
+	sistema->giro = desvio.ruido_menorGiro + planta->vel_angular + BIAS;
 }
 
-void sensores_inicia(Leitura *sistema, double ang_inicial){
-	ang_inicial *= PI_C/180; /*Converte para radianos*/
-	sistema->vel_angular = 0; /*Começa parado*/
-	sistema->ang_inclinacao = ang_inicial;
+void sensores_inicia(void){
+	srand(1);
 }
