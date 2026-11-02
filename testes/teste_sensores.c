@@ -9,7 +9,7 @@ int main() {
 	Leitura leitura;
 	sensores_inicia();
 	planta_inicia(&planta, 10.0); // Inicializa a planta com ângulo de inclinação inicial de 0 graus
-	for(int i = 0; i < 1000000; i++) {
+	for(int i = 0; i < 100; i++) {
 		planta_passo(&planta, 0.05, 0.0); // Simula um passo de tempo sem perturbação e sem controle
 		sensor_ler(&leitura, &planta); // Lê os sensores com base no estado atual da planta
 	}

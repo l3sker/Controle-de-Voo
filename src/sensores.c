@@ -3,6 +3,7 @@
 #include "config.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <time.h>
 
 Ruido gerar_ruido(void){
 	Ruido gerador;
@@ -27,5 +28,5 @@ void sensor_ler(Leitura *sistema, Planta *planta){
 }
 
 void sensores_inicia(void){
-	srand(1);
+	srand(time(NULL));
 }
