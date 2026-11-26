@@ -1,7 +1,6 @@
-#include "sensores.h"
+#include "controlador.h"
 #include "planta.h"
 #include "config.h"
-#include <stdlib.h>
 #include <stdio.h>
 
 int main() {

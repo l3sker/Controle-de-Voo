@@ -7,10 +7,10 @@ void planta_inicia(Planta *planta, double ang_inicial){
 	planta->ang_inclinacao = ang_inicial;
 	planta->ang_inclinacaoGraus = ang_inicial * 180/PI_C; /*Converte para graus*/
 }
-/*Relaciona o pid com o sistema de motor*/
+
 Forca planta_empuxo(double delta){
     Forca f;
-    if(delta < -DELTA_MAX){ /*Saturação em relação ao delta máximo físico*/
+    if(delta < -DELTA_MAX){ 
         delta = -DELTA_MAX;
     }else if(delta > DELTA_MAX){
         delta = DELTA_MAX;
@@ -28,6 +28,7 @@ void planta_passo(Planta *sistema, double t_perturbacao, double delta){
         delta = DELTA_MAX;
 		}
 	t_controle = 2 * D_BRACO * delta;
+    /*Equação 1*/
 	ac_angular=(t_controle + t_perturbacao - B_AMORT*sistema->vel_angular)/I_ARF;
 	sistema->vel_angular += ac_angular*DT;
 	sistema->ang_inclinacao += sistema->vel_angular*DT;
