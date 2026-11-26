@@ -29,26 +29,21 @@ void sensor_ler(Leitura *sistema, Planta *planta){
 	sistema->giro = desvio.ruido_menorGiro + planta->vel_angular + BIAS;
 }
 
-int filtro_inicia(FiltroComp *f, double alfa, double angulo_inicial){
+void filtro_inicia(FiltroComp *f, float angulo_inicial){
     if (f == NULL)                 return FILTRO_ERRO_PARAM;
-    if (alfa < 0.0 || alfa > 1.0)  return FILTRO_ERRO_PARAM;
-    f->alfa   = alfa;
-    f->angulo = angulo_inicial;
-    return FILTRO_OK;
+    f->angulo   = angulo_inicial;
+    f->bias_est = 0.0f;
+    f->alfa     = ALFA;
 }
 
-int filtro_atualiza(FiltroComp *f, const Leitura *leitura, double *angulo_saida){
-    double previsao;
-    /* 1) Valida antes de mexer no estado */
-    if (f == NULL || leitura == NULL) return FILTRO_ERRO_PARAM;
+float filtro_atualiza(FiltroComp *f, float vel_angular, float ang_acc){
+    if (f == NULL)                 return FILTRO_ERRO_PARAM;
+    float vel_angular_corrigido = vel_angular - f->bias_est;
 
-    /* 2) Previsao com o giroscopio: angulo antigo + giro * DT */
-    previsao = f->angulo + leitura->giro * DT;
+    /*Equação 3*/
+    f->angulo = f->alfa * (f->angulo + vel_angular_corrigido * DT) + (1.0f - f->alfa) * ang_acc;
+    /*Equação 4*/
+    f->bias_est = f->bias_est - (ang_acc - f->angulo) * DT;
 
-    /* 3) Mistura com o acelerometro e GUARDA o resultado na struct */
-    f->angulo = f->alfa * previsao + (1.0 - f->alfa) * leitura->ang_acc;
-
-    /* 4) Entrega o angulo estimado */
-    if (angulo_saida != NULL) *angulo_saida = f->angulo;
-    return FILTRO_OK;
+    return f->angulo;
 }
