@@ -10,11 +10,8 @@ void planta_inicia(Planta *planta, double ang_inicial){
 
 Forca planta_empuxo(double delta){
     Forca f;
-    if(delta < -DELTA_MAX){ 
-        delta = -DELTA_MAX;
-    }else if(delta > DELTA_MAX){
-        delta = DELTA_MAX;
-    }
+    if(delta < -DELTA_MAX) delta = -DELTA_MAX;
+    else if(delta > DELTA_MAX) delta = DELTA_MAX;
     f.f1 = F_EQUIL + delta;
     f.f2 = F_EQUIL - delta;
     return f;

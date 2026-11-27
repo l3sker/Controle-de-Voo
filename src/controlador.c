@@ -58,3 +58,44 @@ int filtro_atualiza(FiltroComp *f, const Leitura *leitura, double dt, double *an
     if (vel_angular_corrigida != NULL) *vel_angular_corrigida = vel_angular_corr;
     return FILTRO_OK;
 }
+
+int pid_inicia(Pid *p, double kp, double ki, double kd){
+    if (p == NULL) return PID_ERRO_PARAM;
+    if (kp < 0.0 || ki < 0.0 || kd < 0.0) return PID_ERRO_PARAM;
+
+    p->kp = kp;
+    p->ki = ki;
+    p->kd = kd;
+    p->integral = 0.0;
+    return PID_OK;
+}
+
+int pid_calcula(Pid *p, double desejado, double medido, double vel_angular, double dt, double *delta){
+    double erro, integral_nova;
+    double termo_p, termo_i, termo_d, saida;
+
+    if (p == NULL || delta == NULL || !(dt > 0.0)) return PID_ERRO_PARAM;
+
+    erro = desejado - medido;
+
+    /* Ação proporcional*/
+    termo_p = p->kp * erro;
+
+    /* Ação integral*/
+    integral_nova = p->integral + erro * dt;
+    termo_i = p->ki * integral_nova;
+
+    /* Ação derivativa*/
+    termo_d = -p->kd * vel_angular;
+
+    /* Soma das três ações */
+    saida = termo_p + termo_i + termo_d;
+
+    /* Saturação e anti-windup: só guarda a integral se a saída não saturou */
+    if (saida > DELTA_MAX)       saida = DELTA_MAX;
+    else if (saida < -DELTA_MAX) saida = -DELTA_MAX;
+    else                         p->integral = integral_nova;
+
+    *delta = saida;
+    return PID_OK;
+}
