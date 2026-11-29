@@ -16,5 +16,18 @@
 #define RUIDOMAX_ACELEROMETRO	0.15  /*Ruído máximo do acelerômetro em radianos*/
 #define TAU   0.25                   /* constante de tempo do filtro (s) */
 #define ALFA  (TAU / (TAU + DT))     /* calculado a partir de TAU */
+#define GRAUS_RADIANOS (PI_C / 180.0)   /* graus -> radianos */
+#define AT_N_CEN          3             /*Número de cenários*/
+#define AT_N_GRADE        6             /*Número de pontos em cada dimensão da grade de busca*/
+#define AT_NIVEIS         3             /*Número de níveis de busca do refinamento*/
+#define AT_CUSTO_INSTAVEL 1e6           /*Custo considerado instável*/
+#define AT_KP_MIN 1.0
+#define AT_KP_MAX 100.0
+#define AT_KI_MIN 1.0
+#define AT_KI_MAX 100.0
+#define AT_KD_MIN 0.1
+#define AT_KD_MAX 10.0
+#define AT_PESO_ITAE 1.0
+#define AT_PESO_PICO 0.05 
 
 #endif
