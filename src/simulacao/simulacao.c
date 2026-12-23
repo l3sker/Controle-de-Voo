@@ -83,7 +83,7 @@ double autotune_custo(double kp, double ki, double kd){
     for (int i = 0; i < AT_N_CEN; i++) {
         Metricas m;
         if (simula(&cen_auto[i], &g, NULL, &m) != SIM_OK || m.instavel) return AT_CUSTO_INSTAVEL;
-        total += AT_PESO_ITAE * m.itae + AT_PESO_PICO * m.pico;
+        total += AT_PESO_ITAE * m.itae + AT_PESO_PICO * m.pico + AT_PESO_IAE * m.iae;
     }
     return total;
 }

@@ -1,31 +1,43 @@
 #include <stdio.h>
 #include "raylib.h"
+#include "rlgl.h"
+
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
+
 #include "config.h"
 #include "planta.h"
 #include "controlador.h"
 #include "simulacao.h"
+
 #define LARGURA    900
 #define ALTURA     600
 #define N_CAMPOS   7
+#define FUNDO      ((Color){70, 76, 90, 255})   /* fundo da cena 3D */
 #define VELOCIDADE 0.25   /* 1.0 = tempo real, 0.25 = camera lenta */
+
 typedef enum { ENTRADA, SIMULACAO } Estado;
 
-/* desenha o drone com o centro na origem (0,0); o nariz fica a direita */
+/* drone em 3D com o centro na origem; o nariz aponta para +X */
 static void desenha_drone(void){
-    DrawLineEx((Vector2){-190, 0}, (Vector2){190, 0}, 6, BLACK);         /* braco */
+    Color branco = {240, 240, 240, 255};
+    Color preto  = {25, 25, 28, 255};
 
-    DrawLineEx((Vector2){-220, -48}, (Vector2){-110, -48}, 6, BLACK);    /* helice de tras */
-    DrawLineEx((Vector2){110, -48},  (Vector2){220, -48},  6, ORANGE);   /* helice da frente */
+    DrawCube((Vector3){0, 0.15f, 0}, 1.8f, 0.5f, 1.1f, branco);            /* corpo */
+    DrawCubeWires((Vector3){0, 0.15f, 0}, 1.8f, 0.5f, 1.1f, GRAY);
+    DrawSphere((Vector3){0.9f, 0.2f, 0}, 0.09f, DARKGRAY);                 /* sensor frontal */
 
-    DrawRectangleRec((Rectangle){-182, -37, 34, 34}, BLACK);             /* motor de tras */
-    DrawRectangleRec((Rectangle){-178, -33, 26, 26}, RAYWHITE);
-    DrawRectangleRec((Rectangle){148, -37, 34, 34}, BLACK);              /* motor da frente */
-    DrawRectangleRec((Rectangle){152, -33, 26, 26}, RAYWHITE);
-
-    DrawRectangleRounded((Rectangle){-75, -32, 150, 64}, 0.3f, 8, BLACK);   /* corpo */
-    DrawRectangleRounded((Rectangle){-70, -27, 140, 54}, 0.3f, 8, RAYWHITE);
+    for (int sx = -1; sx <= 1; sx += 2){
+        for (int sz = -1; sz <= 1; sz += 2){
+            float mx = sx * 1.5f, mz = sz * 1.7f;
+            DrawCylinderEx((Vector3){sx * 0.6f, 0.15f, sz * 0.5f},
+                           (Vector3){mx, 0.15f, mz}, 0.08f, 0.06f, 8, branco);   /* braco */
+            DrawCylinder((Vector3){mx, 0.1f, mz}, 0.17f, 0.2f, 0.28f, 12, DARKGRAY);  /* motor */
+            DrawCube((Vector3){mx, 0.42f, mz}, 1.5f, 0.03f, 0.14f, preto);           /* helice */
+            if (sx > 0)
+                DrawSphere((Vector3){mx, 0.1f, sz * 1.88f}, 0.07f, RED);             /* LED */
+        }
+    }
 }
 
 int main(void){
@@ -35,6 +47,7 @@ int main(void){
         printf("Erro no autoajuste\n");
         return 1;
     }
+    printf("Autoajuste: Kp=%.3f Ki=%.3f Kd=%.3f custo=%.4f\n", g.kp, g.ki, g.kd, g.custo);
 
     /* ordem: 0=b, 1=a, 2=t_ini, 3=t_fim, 4=minimo, 5=maximo, 6=ang_ini */
     const char *nomes[N_CAMPOS]    = {"b", "a", "t_ini", "t_fim", "minimo", "maximo", "ang_ini"};
@@ -52,14 +65,17 @@ int main(void){
     Leitura    leitura;
     FiltroComp filtro;
     Pid        pid;
-    double t = 0.0, delta = 0.0, acumulador = 0.0;
+    double t = 0.0, delta = 0.0, acumulador = 0.0, tau = 0.0;
     double ang_est = 0.0, vel_corr = 0.0;
     FILE  *csv = NULL;
 
-    /* camera 2D: o centro da janela vira a origem e a rotacao inclina o drone */
-    Camera2D cam = {0};
-    cam.offset = (Vector2){LARGURA / 2.0f, ALTURA / 2.0f};
-    cam.zoom = 1.0f;
+    /* camera 3D: vista lateral com um pouco de frente e de cima */
+    Camera3D cam = {0};
+    cam.position = (Vector3){4.0f, 3.0f, 8.5f};
+    cam.target = (Vector3){0.0f, 0.0f, 0.0f};
+    cam.up = (Vector3){0.0f, 1.0f, 0.0f};
+    cam.fovy = 45.0f;
+    cam.projection = CAMERA_PERSPECTIVE;
 
     SetConfigFlags(FLAG_MSAA_4X_HINT);   /* suaviza as bordas do drone */
     InitWindow(LARGURA, ALTURA, "Drone - arfagem");
@@ -67,7 +83,7 @@ int main(void){
 
     while (!WindowShouldClose()){
         BeginDrawing();
-        ClearBackground(RAYWHITE);
+        ClearBackground(estado == ENTRADA ? RAYWHITE : FUNDO);
 
         if (estado == ENTRADA){
             DrawText("Perturbacao no drone", 250, 50, 24, BLACK);
@@ -123,7 +139,7 @@ int main(void){
             /* cofre de tempo: um passo de fisica a cada DT */
             acumulador += GetFrameTime() * VELOCIDADE;
             while (acumulador >= DT){
-                double tau = perturbacao(&c, t);
+                tau = perturbacao(&c, t);
                 sensor_ler(&leitura, &planta);
                 filtro_atualiza(&filtro, &leitura, DT, &ang_est, &vel_corr);
                 pid_calcula(&pid, 0.0, ang_est, vel_corr, DT, &delta);
@@ -134,19 +150,28 @@ int main(void){
                 acumulador -= DT;
             }
 
-            DrawLine(0, ALTURA / 2, LARGURA, ALTURA / 2, GRAY);   /* eixo horizontal */
+            BeginMode3D(cam);
+                rlPushMatrix();                      /* chao (grade) um pouco abaixo do drone */
+                rlTranslatef(0, -2.0f, 0);
+                DrawGrid(24, 1.0f);
+                rlPopMatrix();
 
-            /* angulo positivo = nariz para cima, por isso o sinal de menos */
-            cam.rotation = -(float)planta.ang_inclinacaoGraus;
-            BeginMode2D(cam);
-            desenha_drone();
-            EndMode2D();
+                DrawLine3D((Vector3){-6, 0, 0}, (Vector3){6, 0, 0}, LIGHTGRAY);   /* horizonte */
+
+                rlPushMatrix();                      /* angulo positivo = nariz para cima */
+                rlRotatef((float)planta.ang_inclinacaoGraus, 0, 0, 1);
+                desenha_drone();
+                rlPopMatrix();
+            EndMode3D();
 
             DrawText(TextFormat("Angulo real: %.2f graus", planta.ang_inclinacaoGraus),
-                     20, 20, 30, BLACK);
+                     20, 20, 30, WHITE);
+            DrawText(TextFormat("Perturbacao: %.2f N.m", tau), 20, 60, 30, WHITE);
         }
+
         EndDrawing();
     }
+
     if (csv != NULL) fclose(csv);
     CloseWindow();
     return 0;

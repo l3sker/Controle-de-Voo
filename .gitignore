@@ -1,0 +1,7 @@
+*.exe
+*.o
+*.zip
+*.dll
+release/
+dados/*.csv
+.vscode/

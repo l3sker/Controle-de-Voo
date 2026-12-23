@@ -29,5 +29,6 @@
 #define AT_KD_MAX 10.0
 #define AT_PESO_ITAE 1.0
 #define AT_PESO_PICO 0.05 
+#define AT_PESO_IAE  1.0
 
 #endif
